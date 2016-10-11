@@ -250,7 +250,7 @@ The data endpoints support upload of certain type JSON data, binary data, or med
 
 | Name               | Format  | Description |
 |--------------------|---------|-------------|
-| key               | string  | Reserved keys are: `PRIVACY`, `TAPESTRY`, `LIVETILE`, `LIVELOOP`,`FLIPBOOK`, `VIDEO`, `EVENT`, `COUNT`, `OBJECT_POSITIONS` |
+| key               | string  | Reserved keys are: `PRIVACY`, `TAPESTRY`, `LIVETILE`, `LIVELOOP`,`FLIPBOOK`, `VIDEO`, `EVENT`, `COUNT`, `OBJECT_POSITIONS`, `TAG` |
 | timestamp  | ISO datetime as string  | UTC datetime |
 | event_timestamp  | ISO datetime as string  | UTC datetime that corresponds to the Event that the artifact is associated with |
 | data              | file/JSON object  | File or JSON blob. Validation is done based on the key/content-type of upload |
@@ -318,7 +318,8 @@ curl -H "Authorization: Token <key>"
 
 ####  Video Upload
 For Video upload, data is a video file.
-There are two **reserved** Types of Video Upload: `VIDEO`, `LIVELOOP`
+There are three **reserved** Types of Video Upload: `VIDEO`, `LIVELOOP`, `FLIPBOOK`
+The supported formats are `.mp4`, `.h264`
 
 ##### Example video upload
 ```json
@@ -360,14 +361,13 @@ curl -H "Authorization: Token <key>"
 
 #### Time-series Upload
 For Time-series upload, data is a JSON blob. The main difference here is that the timestamps that correspond to the time-series data being uploaded is within the JSON blob.
-There are three **reserved** Types of Video Upload: `COUNT`, `EVENT`, `TAG`
+There are three **reserved** Types of Time-series Upload: `COUNT`, `EVENT`, `TAG`
 
 ##### Example Count upload 
 
 ```json
 {
 	"key": "COUNT",
-	"timestamp": "2016-08-17T00:00:00",
 	"data": [
 		{
 			"timestamp": "2016-08-17T00:00:00",
@@ -399,7 +399,6 @@ curl -H "Authorization: Token <key>"
 ```json
 {
 	"key": "EVENT",
-	"timestamp": "2016-08-17T00:00:00",
 	"data": [
 		{
 			"timestamp": "2016-08-17T00:00:00"
@@ -425,22 +424,27 @@ curl -H "Authorization: Token <key>"
 
 ##### Example Tag upload 
 
+The **type** indicates the association of the Tag. Reserved keywords are: `EVENT`, `OBJECT_STREAM_INSTANCE`.
+Default type is `EVENT`
+
 ```json
 {
 	"key": "TAG",
-	"timestamp": "2016-08-17T00:00:00",
 	"data": [
 		{
 				"tags": ["dog", "animal"],
-				"event_timestamp": "2016-08-17T00:00:00"
+				"event_timestamp": "2016-08-17T00:00:00",
+                                "type": "EVENT"
 		},
 		{
 				"tags": ["dog"],
-				"event_timestamp": "2016-08-17T00:00:03"
+				"event_timestamp": "2016-08-17T00:00:03",
+                                "type": "EVENT"
 		},
 		{
 				"tags": ["person"],
-				"event_timestamp": "2016-08-17T00:00:05"
+				"event_timestamp": "2016-08-17T00:00:05",
+                                "type": "EVENT"
 		},
 		  
 	]
