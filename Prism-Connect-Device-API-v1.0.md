@@ -62,7 +62,7 @@ The API is broken down into two classes of endpoints.
 
 # API Root
 
-Acccessing the root of the API, `/`, will return an object describing the current state of the API.
+Accessing the root of the API, `/`, will return an object describing the current state of the API.
 
 ### Properties
 
@@ -139,7 +139,7 @@ curl -H "Authorization: Token <key>"
 
 | URL                                     | Description | HTTP |
 |-----------------------------------------|-------------|-----|
-| `/accounts/:account_id/instruments/register/`          | Register a Instrument to a specific account. | POST |
+| `/accounts/:account_id/instruments/`          | Register a Instrument to a specific account. | POST |
 | `/accounts/:account_id/instruments/`          | List an array of all registered Instruments for a specific Account. | GET |
 | `/accounts/:account_id/instruments/:instrument_id/` | Details of a specific Instrument. | GET |
 
@@ -150,9 +150,12 @@ Creates a Instrument with configuration and metadata published identifying capab
 | Name              | Type    | Description |
 |-------------------|---------|-------------|
 | **name** | string | The human-readable name. |
-| **instrument_type** | string | Type of instrument, `camera`, `router`, `mobile device`, etc |
+| **instrument_type** | string | Type of instrument, `camera`, `router`, `mobile_device`, etc |
 | configuration | json object | [Configuration](#configuration) |
 | metadata | json object | [Metadata](#metadata)  |
+| external_id | string (max. 64 chars) | string identifier provided by the integrator.  |
+| external_device_id | string (max. 64 chars) | string identifier provided by the integrator. |
+
 
 ##### Configuration
 Basic details of a instrument. The following are `keys` that can be used for publishing configuration details.
@@ -241,7 +244,7 @@ Defines what type of data and formats are accepted by the service
 | URL                                     | Description | HTTP | |
 |-----------------------------------------|-------------|-----|-----|
 | `/accounts/:account_id/instruments/:instrument_id/data/images/`          | Supports image uploads. | POST | [Image Upload](#image-upload) |
-| `/accounts/:account_id/instruments/:instrument_id/data/video/`          | Supports video uploads. | POST | [Video Upload](#video-upload) |
+| `/accounts/:account_id/instruments/:instrument_id/data/videos/`          | Supports video uploads. | POST | [Video Upload](#video-upload) |
 | `/accounts/:account_id/instruments/:instrument_id/data/time-series/`| Supports upload of time-series data | POST | [Time-series Upload](#time-series-upload) |
 
 The data endpoints support upload of certain type JSON data, binary data, or media. The specific characteristics of the data you can upload are specified in the sub sections. The endpoint supports multi-part form upload which allows for file transfer along with metadata that describes it.
@@ -250,19 +253,22 @@ The data endpoints support upload of certain type JSON data, binary data, or med
 
 | Name               | Format  | Description |
 |--------------------|---------|-------------|
-| key               | string  | Reserved keys are: `PRIVACY`, `TAPESTRY`, `LIVETILE`, `LIVELOOP`,`FLIPBOOK`, `VIDEO`, `EVENT`, `COUNT`, `OBJECT_POSITIONS`, `TAG` |
+| key               | string  | Reserved keys are: `BACKGROUND`, `TAPESTRY`, `LIVETILE`, `LIVELOOP`,`FLIPBOOK`, `VIDEO`, `EVENT`, `COUNT`, `OBJECT_POSITIONS`, `TAG` |
 | timestamp  | ISO datetime as string  | UTC datetime |
 | event_timestamp  | ISO datetime as string  | UTC datetime that corresponds to the Event that the artifact is associated with |
 | data              | file/JSON object  | File or JSON blob. Validation is done based on the key/content-type of upload |
+| type               | string  | Additional clarifier for some key(s) - (see `TAPESTRY` and `EVENT`)  |
+| update             | string  | Additional clarifier for some key(s) - (see `COUNT')  |
 
 ####  Image Upload
-For Image upload, data is an image file. 
-There are three **reserved** Types of Image Upload: `PRIVACY`, `TAPESTRY`, `LIVETILE`
+For Image upload, data is an image file.   
+There are three **reserved** Types of Image Upload: `BACKGROUND`, `TAPESTRY`, `LIVETILE`   
+The supported formats are `.jpg`, `.jpeg`, `.png`, `.gif`
 
-##### Example Privacy upload 
+##### Example Background upload 
 ```json
 {
-    "key" : "PRIVACY",
+    "key" : "BACKGROUND",
     "timestamp": "2016-08-17T00:00:00",
     "data": "<image_file>.png"
 }
@@ -272,18 +278,22 @@ There are three **reserved** Types of Image Upload: `PRIVACY`, `TAPESTRY`, `LIVE
 ```curl
 curl -H "Authorization: Token <key>"
      "https://connect.prism.com/v1/accounts/1/instruments/data/images/"
-     -F "key=PRIVATE"
+     -F "key=BACKGROUND"
      -F "timestamp=2016-08-17T00:00:00"
      -F "data=@/path/to/image.png;type=image/png"
 ```
 
 ##### Example Tapestry upload 
-The **event_timestamp** signifies which Event this image is associated with. 
+The **event_timestamp** signifies which Event this image is associated with.    
+The **type** indicates the association of the Image, only when `key is TAPESTRY`. Reserved keywords are: `SUMMARY_PORTRAIT`, `SUMMARY_LANDSCAPE`, `SCRUB_PORTRAIT`, `SCRUB_LANDSCAPE`.   
+Default type is `SUMMARY_PORTRAIT`
+
 ```json
 {
     "key" : "TAPESTRY",
     "event_timestamp": "2016-08-17T00:00:00",
-    "data": "<image_file>.png"
+    "data": "<image_file>.png",
+    "type": "SUMMARY_PORTRAIT"
 }
 ```
 
@@ -294,6 +304,7 @@ curl -H "Authorization: Token <key>"
      -F "key=TAPESTRY"
      -F "event_timestamp=2016-08-17T00:00:00"
      -F "data=@/path/to/image.png;type=image/png"
+     -F "type=SUMMARY_PORTRAIT"
 ```
 
 ##### Example LiveTile upload 
@@ -336,7 +347,8 @@ The supported formats are `.mp4`, `.h264`
 curl -H "Authorization: Token <key>"
      "https://connect.prism.com/v1/accounts/1/instruments/data/videos/"
      -F "key=VIDEO"
-     -F "timestamp=2016-08-17T00:00:00"
+     -F "start_timestamp=2016-08-17T00:00:00"
+     -F "stop_timestamp=2016-08-17T00:00:00"
      -F "data=@/path/to/video.mp4;type=video/mp4"
 ```
 
@@ -355,19 +367,24 @@ curl -H "Authorization: Token <key>"
 curl -H "Authorization: Token <key>"
      "https://connect.prism.com/v1/accounts/1/instruments/data/videos/"
      -F "key=LIVELOOP"
-     -F "timestamp=2016-08-17T00:00:00"
+     -F "start_timestamp=2016-08-17T00:00:00"
+     -F "stop_timestamp=2016-08-17T00:00:00"
      -F "data=@/path/to/video.mp4;type=video/mp4"
 ```
 
 #### Time-series Upload
 For Time-series upload, data is a JSON blob. The main difference here is that the timestamps that correspond to the time-series data being uploaded is within the JSON blob.
-There are three **reserved** Types of Time-series Upload: `COUNT`, `EVENT`, `TAG`
+There are three **reserved** Types of Time-series Upload: `COUNT`, `EVENT`, `TAG`, `TRACK`
 
 ##### Example Count upload 
+
+The **update** key indicates whether the count should update to existing count (or creates a new one if new).
+Default is True. An update value of False will replace the existing count.
 
 ```json
 {
 	"key": "COUNT",
+        "update": "True",
 	"data": [
 		{
 			"timestamp": "2016-08-17T00:00:00",
@@ -388,7 +405,7 @@ There are three **reserved** Types of Time-series Upload: `COUNT`, `EVENT`, `TAG
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/time-series/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/time-series/"
      -F "key=COUNT"
      -F "timestamp=2016-08-17T00:00:00"
      -F "data=<json_as_string>;type=application/json"
@@ -401,13 +418,13 @@ curl -H "Authorization: Token <key>"
 	"key": "EVENT",
 	"data": [
 		{
-			"timestamp": "2016-08-17T00:00:00"
+			"timestamp": "2016-08-17T00:00:00",
 		},
-		  {
-			"timestamp": "2016-08-17T00:00:03"
+		{
+			"timestamp": "2016-08-17T00:00:03",
 		},
-		  {
-			"timestamp": "2016-08-17T00:00:05"
+		{
+			"timestamp": "2016-08-17T00:00:05",
 		},
 		  
 	]
@@ -416,12 +433,73 @@ curl -H "Authorization: Token <key>"
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/time-series/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/time-series/"
      -F "key=EVENT"
      -F "timestamp=2016-08-17T00:00:00"
      -F "data=<json_as_string>;type=application/json"
 ```
+##### Example TRACK upload
 
+```json
+{
+    "key": "TRACK",
+    "data": [
+        {
+            "id": 0,
+            "timestamp": "2016-10-21T23:15:31.619",
+            "points": [
+                [
+                    0.0,
+                    0.0,
+                    13
+                ],
+                [
+                    0.1,
+                    0.2,
+                    12
+                ],
+                [
+                    0.2,
+                    0.4,
+                    12
+                ]
+            ]
+        },
+        {
+            "id": 1,
+            "timestamp": "2016-10-21T23:15:31.692",
+            "points": [
+                [
+                    0.0,
+                    0.0,
+                    12
+                ],
+                [
+                    0.1,
+                    0.2,
+                    10
+                ],
+                [
+                    0.2,
+                    0.4,
+                    12
+                ]
+            ]
+        }
+    ]
+}
+```
+
+In the `points` array, each item is an array consisting of three values, `[x, y, td]`. `x` is the x coordinate of the point as a ratio of the image width. `y` is the y coordinate of the point as a ratio of the image height. `td` is the difference in ms between the current point and the previous point. For the first point in the `points` array, the difference is based off of the `timestamp` field for the object.
+
+##### Example: POST using curl
+```curl
+curl -H "Authorization: Token <key>"
+     "https://connect.prism.com/v1/accounts/1/instruments/data/time-series/"
+     -F "key=TRACK"
+     -F "timestamp=2016-08-17T00:00:00"
+     -F "data=<json_as_string>;type=application/json"
+```
 ##### Example Tag upload 
 
 The **type** indicates the association of the Tag. Reserved keywords are: `EVENT`, `OBJECT_STREAM_INSTANCE`.
@@ -434,17 +512,17 @@ Default type is `EVENT`
 		{
 				"tags": ["dog", "animal"],
 				"event_timestamp": "2016-08-17T00:00:00",
-                                "type": "EVENT"
+				"type": "EVENT"
 		},
 		{
 				"tags": ["dog"],
 				"event_timestamp": "2016-08-17T00:00:03",
-                                "type": "EVENT"
+				"type": "EVENT"
 		},
 		{
 				"tags": ["person"],
 				"event_timestamp": "2016-08-17T00:00:05",
-                                "type": "EVENT"
+				"type": "EVENT"
 		},
 		  
 	]
