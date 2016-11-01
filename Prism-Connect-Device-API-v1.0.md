@@ -162,17 +162,7 @@ Basic details of a instrument. The following are `keys` that can be used for pub
 
 | Name              | Type    | Description |
 |-------------------|---------|-------------|
-| unique_id | string | The human-readable name. |
-| platform | string | Platform name of Prism software running on Instrument |
-| release_version | string | Version string of Prism software running on Instrument |
-| firmware | string | Firmware name running on Instrument|
-| firmware_version | string | Version string of the instrument firmware |
-| private_ip | string | Valid ipv4 or ipv6 address |
-| public_ip | string | Valid ipv4 or ipv6 address |
-| host | string | Human-readable name that corresponds to the address of a device connected to a network|
 | mac_address | string | Valid MAC address |
-| physical_address | json object | `keys` can be `country_code`, `country_name`, `city`, `zip_code` |
-| geo_location | json object | `keys` can be `latitude`, `longitude` |
 | timezone | string | Standard IANA timezone |
 
 ##### Metadata
@@ -180,14 +170,9 @@ Additional details of a instrument. The following are some reserved `keys` that 
 
 | Name              | Type    | Description |
 |-------------------|---------|-------------|
-| manufacturer |string | Instrument manufacturer|
-| model | string | Instrument model |
 | width | int | Width of imagery from Instrument |
 | height | int | Height of imagery from Instrument |
 | framerate | int | Framerate of imagery from Instrument |
-| cpu_info | json object | Details about the processor running on Instrument |
-| disk_info |json object | Details of disk information based on file system |
-| memory_info |json object  |  Details of memory on the Instrument |
 
 #### Responses
 
@@ -206,32 +191,12 @@ curl -H "Authorization: Token <key>"
     "name" : "Shop Entry Camera",
     "instrument_type": "Camera",
     "configuration": {
-        "unique_id": "234",
-        "platform": "Axis-S2L",
-        "release_version": "2.8.0",
         "firmware": "Ambarella",
-        "firmware_version": "1.2.0",
-        "private_ip": "10.0.1.110",
-        "physical_address": {
-                "country_code": "US",
-                "city": "SF"
-            },
-        "geo_location": {
-                "latitude": 37.776,
-                "logitude": -122.413
-            },
         "timezone" : "US/Pacific"
     },
     "metadata": {
-            "manufacturer": "ambarella",
-            "model": "23432",
             "height": 720,
-            "width": 1280,
-            "frame_rate": 3,
-            "cpu_info": { 
-                   "model_name": "Intel(R) Core(TM)2 Quad CPU",
-                   "cache size": 2048
-             }
+            "width": 1280
         }
 }
 ```
@@ -253,7 +218,7 @@ The data endpoints support upload of certain type JSON data, binary data, or med
 
 | Name               | Format  | Description |
 |--------------------|---------|-------------|
-| key               | string  | Reserved keys are: `BACKGROUND`, `TAPESTRY`, `LIVETILE`, `LIVELOOP`,`FLIPBOOK`, `VIDEO`, `EVENT`, `COUNT`, `OBJECT_POSITIONS`, `TAG` |
+| key               | string  | Reserved keys are: `BACKGROUND`, `TAPESTRY`, `LIVETILE`, `LIVELOOP`,`FLIPBOOK`, `VIDEO`, `EVENT`, `COUNT`, `OBJECT_STREAM`, `TAG`, `TRACK` |
 | timestamp  | ISO datetime as string  | UTC datetime |
 | event_timestamp  | ISO datetime as string  | UTC datetime that corresponds to the Event that the artifact is associated with |
 | data              | file/JSON object  | File or JSON blob. Validation is done based on the key/content-type of upload |
@@ -323,6 +288,36 @@ curl -H "Authorization: Token <key>"
      "https://connect.prism.com/v1/accounts/1/instruments/data/images/"
      -F "key=LIVETILE"
      -F "event_timestamp=2016-08-17T00:00:00"
+     -F "data=@/path/to/image.png;type=image/png"
+```
+
+##### Example ObjectStream upload 
+The **collected** signifies the time this object stream instance is associated with. 
+NOTE: A foreground object stream should be of content_type `image/jpeg` or `image/jpg` while a mask object stream should be of `image/png`
+```json
+{
+    "key" : "OBJECT_STREAM",
+    "meta" : {
+            "collected": "2016-08-17T02:00:00",
+            "location_x": 1,
+            "location_y": 1,
+            "width": 100,
+            "height": 300,
+            "orig_image_width": 720,
+            "orig_image_height": 1280,
+            "object_id": 1314,
+            "stream_type": "foreground",
+    },
+    "data": "<image_file>.png"
+}
+```
+
+##### Example: POST using curl
+```curl
+curl -H "Authorization: Token <key>"
+     "https://connect.prism.com/v1/accounts/1/instruments/data/images/"
+     -F "key=OBJECT_STREAM"
+     -F "meta=<meta_information_json>"
      -F "data=@/path/to/image.png;type=image/png"
 ```
 
@@ -397,7 +392,7 @@ Default is True. An update value of False will replace the existing count.
 		  {
 			"timestamp": "2016-08-17T00:00:05",
 			"value": 120
-		},
+		}
 		  
 	]
 }
@@ -418,13 +413,13 @@ curl -H "Authorization: Token <key>"
 	"key": "EVENT",
 	"data": [
 		{
-			"timestamp": "2016-08-17T00:00:00",
+			"timestamp": "2016-08-17T00:00:00"
 		},
 		{
-			"timestamp": "2016-08-17T00:00:03",
+			"timestamp": "2016-08-17T00:00:03"
 		},
 		{
-			"timestamp": "2016-08-17T00:00:05",
+			"timestamp": "2016-08-17T00:00:05"
 		},
 		  
 	]
@@ -445,43 +440,43 @@ curl -H "Authorization: Token <key>"
     "key": "TRACK",
     "data": [
         {
-            "id": 0,
+            "object_id": 0,
             "timestamp": "2016-10-21T23:15:31.619",
             "points": [
                 [
-                    0.0,
-                    0.0,
-                    13
+                    1234,
+                    3244,
+                    0
                 ],
                 [
-                    0.1,
-                    0.2,
-                    12
+                    1250,
+                    3245,
+                    10
                 ],
                 [
-                    0.2,
-                    0.4,
+                    1300,
+                    3240,
                     12
                 ]
             ]
         },
         {
-            "id": 1,
+            "object_id": 1,
             "timestamp": "2016-10-21T23:15:31.692",
             "points": [
                 [
-                    0.0,
-                    0.0,
-                    12
+                    1234,
+                    3244,
+                    0
                 ],
                 [
-                    0.1,
-                    0.2,
-                    10
+                    1280,
+                    3245,
+                    8
                 ],
                 [
-                    0.2,
-                    0.4,
+                    1380,
+                    3240,
                     12
                 ]
             ]
@@ -490,7 +485,7 @@ curl -H "Authorization: Token <key>"
 }
 ```
 
-In the `points` array, each item is an array consisting of three values, `[x, y, td]`. `x` is the x coordinate of the point as a ratio of the image width. `y` is the y coordinate of the point as a ratio of the image height. `td` is the difference in ms between the current point and the previous point. For the first point in the `points` array, the difference is based off of the `timestamp` field for the object.
+In the `points` array, each item is an array consisting of three values, `[x, y, td]`. `x` is the x coordinate of the point as a ratio of the image width. `y` is the y coordinate of the point as a ratio of the image height. `td` is the difference in ms between the current point and the timestamp. For the first point in the `points` `td` should be 0, and each subsequent `td` should monotonically increase. 
 
 ##### Example: POST using curl
 ```curl
@@ -535,98 +530,4 @@ curl -H "Authorization: Token <key>"
      -F "key=TAG"
      -F "timestamp=2016-08-17T00:00:00"
      -F "data=<json_as_string>;type=application/json"
-```
-
-## Instrument Cloud Configuration
-
-#### Endpoints
-
-| URL                                     | Description | HTTP |
-|-----------------------------------------|-------------| ----- |
-| `/accounts/:account_id/instruments/:instrument_id/configuration/` | Cloud configurations for a instrument. | GET |
-
-### Responses
-
-A single JSON object. Each object has the following properties:
-
-| Name             | Type    | Description |
-|------------------|---------|-------------|
-| log_frequency | integer (seconds) | Specifies how often the logs can be uploaded. |
-| echo_time_period  | integer (seconds) | Signifies how often a instrument needs to be ping this endpoint to indicate 'online/active' status. |
-
-#### Example: retrieve details for a zone
-
-```curl
-curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/1/configuration/"
-```
-
-```json
-{
-    "log_frequency": 300,
-    "echo_time_period": 120
-}
-```
-
-## Instrument Status and logs
-
-#### Endpoints
-
-| URL                                         | Description | HTTP |
-|---------------------------------------------|-------------| ---- |
-| `/accounts/:account_id/instruments/:instrument_id/echo/`            | Online/Offline indicator | POST |
-| `/accounts/:account_id/instruments/:instrument_id/status/`            | Status of Instrument | GET, POST |
-| `/accounts/:account_id/instruments/:instrument_id/log/`            | Logs from Instrument | GET, POST |
-
-##### Echo
-An empty POST, at the `echo_time_period`, made to this endpoint will update the timestamp indicating when communication from the instrument was last received. 
-
-##### Status
-
-###### Data payload
-The status message will be free-form text, and is envisioned to reflect the last salient status of the instrument.
-
-| Name               | Format  | Description |
-|--------------------|---------|-------------|
-| status_message             | string  | Human-readable status message |
-
-###### Example: POST to status endpoint
-```curl
-curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/1/status/"
-     --data "status_message=Uploading data"
-```
-###### Responses
-
-| Name               | Format  | Description |
-|--------------------|---------|-------------|
-| status_message             | string  | Human-readable status message. |
-| status             | string  | `OFFLINE` or `ONLINE`|
-
-###### Example: GET to status endpoint
- 
-```curl
-curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/1/status/"
-```
-```json
-{
-    "status_message" : "Uploading data",
-    "status": "ONLINE"
-}
-```
-##### Log
-
-| Name               | Format  | Description |
-|--------------------|---------|-------------|
-| level               | string  | One of `DEBUG`, `INFO`, `ERROR`, `WARNING`, `FATAL`. |
-| timestamp  | ISO datetime as string  | Naive datetime |
-| message              | string  | Human-readable log message. |
-
-###### Example: POST to log endpoint
-```curl
-curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/1/log/"
-    --data "level=DEBUG&timestamp=2016-08-17T00:00:00&message=CPU Usage: 80%"
-}
 ```
