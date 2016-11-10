@@ -139,9 +139,9 @@ curl -H "Authorization: Token <key>"
 
 | URL                                     | Description | HTTP |
 |-----------------------------------------|-------------|-----|
-| `/accounts/:account_id/instruments/`          | Register a Instrument to a specific account. | POST |
+| `/accounts/:account_id/instruments/`          | Register an Instrument to a specific account. | POST |
 | `/accounts/:account_id/instruments/`          | List an array of all registered Instruments for a specific Account. | GET |
-| `/accounts/:account_id/instruments/:instrument_id/` | Details of a specific Instrument. | GET |
+| `/accounts/:account_id/instruments/:instrument_id/` | Details of a specific Instrument (GET). Edit/Update an Instrument (PUT)  | GET, PUT |
 
 ### Instrument register
 
@@ -149,8 +149,8 @@ Creates a Instrument with configuration and metadata published identifying capab
 
 | Name              | Type    | Description |
 |-------------------|---------|-------------|
-| **name** | string | The human-readable name. |
-| **instrument_type** | string | Type of instrument, `camera`, `router`, `mobile_device`, etc |
+| **name** | string, required | The human-readable name. |
+| **instrument_type** | string, required | Type of instrument, `camera`, `router`, `mobile_device`, etc |
 | configuration | json object | [Configuration](#configuration) |
 | metadata | json object | [Metadata](#metadata)  |
 | external_id | string (max. 64 chars) | string identifier provided by the integrator.  |
@@ -178,6 +178,14 @@ Additional details of a instrument. The following are some reserved `keys` that 
 
 * Http 201 : Instrument registration completed successfully
 * Http 400 : Instrument registration returned with errors
+
+### Instrument Edit
+Instrument edit uses the same keys as instrument registration, but each field is optional. Only the fields to change need to be sent.
+
+#### Responses
+
+* Http 200 : Instrument edit completed successfully
+* Http 400 : Instrument edit returned with errors
 
 #### Example: retrieve details for a Instrument
 
@@ -367,6 +375,26 @@ curl -H "Authorization: Token <key>"
      -F "data=@/path/to/video.mp4;type=video/mp4"
 ```
 
+##### Example Flipbook upload
+```json
+{
+    "key" : "FLIPBOOK",
+    "start_timestamp": "2016-08-17T00:00:00",
+    "stop_timestamp": "2016-08-17T00:00:00",
+    "data": "<flipbook_file>.mp4"
+}
+```
+
+##### Example: POST using curl
+```curl
+curl -H "Authorization: Token <key>"
+     "https://connect.prism.com/v1/accounts/1/instruments/data/videos/"
+     -F "key=FLIPBOOK"
+     -F "start_timestamp=2016-08-17T00:00:00"
+     -F "stop_timestamp=2016-08-17T00:00:00"
+     -F "data=@/path/to/flipbook.mp4;type=video/mp4"
+```
+
 #### Time-series Upload
 For Time-series upload, data is a JSON blob. The main difference here is that the timestamps that correspond to the time-series data being uploaded is within the JSON blob.
 There are three **reserved** Types of Time-series Upload: `COUNT`, `EVENT`, `TAG`, `TRACK`
@@ -379,7 +407,7 @@ Default is True. An update value of False will replace the existing count.
 ```json
 {
 	"key": "COUNT",
-        "update": "True",
+	"update": "True",
 	"data": [
 		{
 			"timestamp": "2016-08-17T00:00:00",
