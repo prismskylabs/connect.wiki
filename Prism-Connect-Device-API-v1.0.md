@@ -250,7 +250,7 @@ The supported formats are `.jpg`, `.jpeg`, `.png`, `.gif`
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/images/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/images/"
      -F "key=BACKGROUND"
      -F "timestamp=2016-08-17T00:00:00"
      -F "data=@/path/to/image.png;type=image/png"
@@ -273,7 +273,7 @@ Default type is `SUMMARY_PORTRAIT`
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/images/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/images/"
      -F "key=TAPESTRY"
      -F "event_timestamp=2016-08-17T00:00:00"
      -F "data=@/path/to/image.png;type=image/png"
@@ -293,7 +293,7 @@ The **event_timestamp** signifies which Event this image is associated with.
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/images/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/images/"
      -F "key=LIVETILE"
      -F "event_timestamp=2016-08-17T00:00:00"
      -F "data=@/path/to/image.png;type=image/png"
@@ -323,7 +323,7 @@ NOTE: A foreground object stream should be of content_type `image/jpeg` or `imag
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/images/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/images/"
      -F "key=OBJECT_STREAM"
      -F "meta=<meta_information_json>"
      -F "data=@/path/to/image.png;type=image/png"
@@ -341,17 +341,19 @@ The supported formats are `.mp4`, `.h264`
     "key" : "VIDEO",
     "start_timestamp": "2016-08-17T00:00:00",
     "stop_timestamp": "2016-08-17T00:00:00",
-    "data": "<video_file>.mp4"
+    "data": "<video_file>.mp4",
+    "content_type": "video/mp4"
 }
 ```
 
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/videos/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/videos/"
      -F "key=VIDEO"
      -F "start_timestamp=2016-08-17T00:00:00"
      -F "stop_timestamp=2016-08-17T00:00:00"
+     -F "content_type=video/mp4"
      -F "data=@/path/to/video.mp4;type=video/mp4"
 ```
 
@@ -361,17 +363,19 @@ curl -H "Authorization: Token <key>"
     "key" : "LIVELOOP",
     "start_timestamp": "2016-08-17T00:00:00",
     "stop_timestamp": "2016-08-17T00:00:00",
-    "data": "<video_file>.mp4"
+    "data": "<video_file>.mp4",
+    "content_type": "video/mp4"
 }
 ```
 
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/videos/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/videos/"
      -F "key=LIVELOOP"
      -F "start_timestamp=2016-08-17T00:00:00"
      -F "stop_timestamp=2016-08-17T00:00:00"
+     -F "content_type=video/mp4"
      -F "data=@/path/to/video.mp4;type=video/mp4"
 ```
 
@@ -381,18 +385,26 @@ curl -H "Authorization: Token <key>"
     "key" : "FLIPBOOK",
     "start_timestamp": "2016-08-17T00:00:00",
     "stop_timestamp": "2016-08-17T00:00:00",
-    "data": "<flipbook_file>.mp4"
+    "data": "<flipbook_file>.mp4",
+    "width": 1280,
+    "height": 720,
+    "number_of_frames": 60,
+    "content_type": "video/mp4"
 }
 ```
 
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/videos/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/videos/"
      -F "key=FLIPBOOK"
      -F "start_timestamp=2016-08-17T00:00:00"
      -F "stop_timestamp=2016-08-17T00:00:00"
      -F "data=@/path/to/flipbook.mp4;type=video/mp4"
+     -F "width=1280"
+     -F "height=720"
+     -F "number_of_frames=60"
+     -F "content_type=video/mp4"
 ```
 
 #### Time-series Upload
@@ -518,7 +530,7 @@ In the `points` array, each item is an array consisting of three values, `[x, y,
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/time-series/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/time-series/"
      -F "key=TRACK"
      -F "timestamp=2016-08-17T00:00:00"
      -F "data=<json_as_string>;type=application/json"
@@ -554,7 +566,7 @@ Default type is `EVENT`
 ##### Example: POST using curl
 ```curl
 curl -H "Authorization: Token <key>"
-     "https://connect.prism.com/v1/accounts/1/instruments/data/time-series/"
+     "https://connect.prism.com/v1/accounts/1/instruments/1/data/time-series/"
      -F "key=TAG"
      -F "timestamp=2016-08-17T00:00:00"
      -F "data=<json_as_string>;type=application/json"
