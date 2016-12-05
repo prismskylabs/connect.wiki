@@ -235,8 +235,8 @@ The data endpoints support upload of certain type JSON data, binary data, or med
 
 ####  Image Upload
 For Image upload, data is an image file.   
-There are three **reserved** Types of Image Upload: `BACKGROUND`, `TAPESTRY`, `LIVETILE`   
-The supported formats are `.jpg`, `.jpeg`, `.png`, `.gif`
+There are four **reserved** Types of Image Upload: `BACKGROUND`, `TAPESTRY`, `LIVETILE`, and `OBJECT_STREAM`   
+The supported formats are `.jpg`, `.jpeg`, `.png`, `.gif`. Formats for `OBJECT_STREAM` differ (see below for details). 
 
 ##### Example Background upload 
 ```json
@@ -416,6 +416,8 @@ There are three **reserved** Types of Time-series Upload: `COUNT`, `EVENT`, `TAG
 The **update** key indicates whether the count should update to existing count (or creates a new one if new).
 Default is True. An update value of False will replace the existing count.
 
+More details on upload/update behavior: On the backend, Counts are aggregated into 15-minute blocks. If two counts within the same 15-minute block are uploaded in the same payload (for example, timestamped 2016-11-21T13:31:00 and 2016-11-21T13:39:00), their values will be added together and saved for the 2016-11-21T13:30:00 to 2016-11-21T13:45:00 time block. If a new data payload arrives with update=True, timestamped 2016-11-21T13:40:00, its count will be added to the same time block. If update=False, the new count value will replace the count for this time block.
+
 ```json
 {
 	"key": "COUNT",
@@ -539,27 +541,38 @@ curl -H "Authorization: Token <key>"
 
 The **type** indicates the association of the Tag. Reserved keywords are: `EVENT`, `OBJECT_STREAM_INSTANCE`.
 Default type is `EVENT`
+Each Tag has a `name` and `confidence`, a float value between 0 and 1 indicating the confidence of that tag.
+
+
+If sending `OBJECT_STREAM_INSTANCE`, `object_id` also needs to be provided.
 
 ```json
 {
 	"key": "TAG",
 	"data": [
 		{
-				"tags": ["dog", "animal"],
+				"tags": [
+                        		{"name": "Dog", "confidence": 0.8},
+                       			{"name": "Animal", "confidence": 1}
+                   		],
 				"event_timestamp": "2016-08-17T00:00:00",
 				"type": "EVENT"
 		},
 		{
-				"tags": ["dog"],
+				"tags": [
+                        		{"name": "Dog", "confidence": 0.8}
+                   		],
 				"event_timestamp": "2016-08-17T00:00:03",
 				"type": "EVENT"
 		},
 		{
-				"tags": ["person"],
+				"tags": [
+                        		{"name": "Vehicle", "confidence": 0.8}
+                   		],
 				"event_timestamp": "2016-08-17T00:00:05",
-				"type": "EVENT"
-		},
-		  
+				"type": "OBJECT_STREAM_INSTANCE",
+				"object_id": "1111"
+		} 
 	]
 }
 ```
