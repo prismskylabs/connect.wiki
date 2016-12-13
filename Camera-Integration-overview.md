@@ -23,9 +23,7 @@ Generally speaking, a minimal camera (motion detection camera) should produce fo
 3. Flipbook
 4. Event 
 
-More advanced "tracking camera" should produce all of above plus:
-
-5. Tracks
+More advanced "tracking camera" should produce all of above plus tracks
 
 Artifacts must be sent in the following order and follow these specific constraints:
 
