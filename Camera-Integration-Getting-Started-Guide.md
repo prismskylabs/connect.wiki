@@ -24,13 +24,20 @@ Connect SDK has the following folders and files
         ios/
         linux/
         macos/
-        shared/
-          examples/
+        shared/             - files used on more, than one platform
+          examples/         
           tests/
           shared.cmake
         <your-platform>
-          
-      src/
+          CMakeLists.txt    - platform-specific build file
+          deps.cmake        - if present, adds new and/or overrides dependencies from root deps.cmake
+          download.txt      - if present, describes when and from what URL were downloaded file(s)
+                              present in this directory
+          LICENSE.txt       - if present, may specify more restrictive license, than whole SDK, for
+                              files inside <your-platform> folder.
+          set-env.sh        - if present, is called before calling cmake to e.g. specify paths to cross-compiler
+          toolchain.cmake   - must be present, if cross-compiling
+      src/                  
       build.sh              - run this to build SDK, provides some conveniences compared to bare cmake
       CMakeLists.txt
       ConnectSDKConfig.h.in - defines SDK version macros based on values from version.cmake
