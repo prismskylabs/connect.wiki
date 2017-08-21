@@ -63,4 +63,8 @@ Our recommendation is to have app sources in Connect SDK source tree under <Conn
 
 Another option is to use Connect SDK library and public headers as well as dependencies headers and library files in your own project. This way you may use any build system and/or IDE.
 
+## Sample Applications
+
+### Application Skeleton
+
 ## References
