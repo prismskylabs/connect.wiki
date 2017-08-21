@@ -49,7 +49,18 @@ Connect SDK has the following folders and files
 
 ## Building Connect SDK
 
+To build Connect SDK for target platform, one has to build SDK dependencies for that platform first. One has to build boost and libcurl. Our recommendation is to build static libraries and put headers and libraries (as if you installed them) inside <Connect SDK root>/ext folder, using catch or easylogging as examples for folder naming and structure.
 
+You should create files, discussed below, in <Connect SDK root>/platforms/<target platform> folder.
+
+Once you built dependencies, you should create CMakeLists.txt for target platform. To help you, there is <Connect SDK root>/platforms/shared/shared.cmake containing helper functions and macros. See build files for linux, macos and ios as an example.
+
+If cross-compiling, you should create toolchain.cmake. Remember to define PRISM_PLATFORM in toolchain.cmake, e.g. if your platform is axis-mips SET(PRISM_PLATFORM axis-mips). Platform name should be exactly the name of the parent folder.
 
 ## Building Application
+
+Our recommendation is to have app sources in Connect SDK source tree under <Connect SDK root>/platforms/<target platform>/<app name> folder and build the app together with Connect SDK using cmake.
+
+Another option is to use Connect SDK library and public headers as well as dependencies headers and library files in your own project. This way you may use any build system and/or IDE.
+
 ## References
