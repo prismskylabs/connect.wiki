@@ -59,7 +59,7 @@ If cross-compiling, you should create toolchain.cmake. Remember to define PRISM_
 
 ## Building Application
 
-Our recommendation is to have app sources in Connect SDK source tree under <Connect SDK root>/platforms/<target platform>/<app name> folder and build the app together with Connect SDK using cmake.
+Our recommendation is to have app sources in Connect SDK source tree under \<Connect SDK root\>/platforms/\<target platform\>/\<app name\> folder and build the app together with Connect SDK using cmake.
 
 Another option is to use Connect SDK library and public headers as well as dependencies headers and library files in your own project. This way you may use any build system and/or IDE.
 
